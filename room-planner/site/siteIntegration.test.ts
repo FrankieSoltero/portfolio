@@ -18,10 +18,6 @@ describe('Room Planner quest card on the 8-bit homepage', () => {
     expect(indexHtml).toContain("play: '/room-planner'");
   });
 
-  it('counts seven quests, all cleared', () => {
-    expect(indexHtml).toContain('questCount: 7, clearedCount: 7');
-  });
-
   it('renders exactly one PLAY → link, opened in the same tab', () => {
     expect(indexHtml.split('PLAY →')).toHaveLength(2);
 

@@ -271,6 +271,7 @@ Edit the `quests` array in `index.html`'s logic class. Each entry:
   tags: ['Tech', 'Tech', 'Tech'],
   reward: '+X% impact metric',  // the headline win
   href: 'https://github.com/…', // optional — renders a GITHUB → link beside the reward
+  app: 'https://apps.apple.com/…', // optional — renders an APP STORE → link beside the reward (new tab)
   sprite: 'sprites/name.png',   // optional — 64×64 PNG in public/sprites/, renders at exactly 2× (128px)
   spriteBg: '#406dbd'           // optional — the sprite's own ground color; paints the whole thumbnail column
 }
