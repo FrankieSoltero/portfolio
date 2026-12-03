@@ -293,3 +293,20 @@ MDX content, not user input.
 - A size cap is not a time cap: the HTML parser needed its own limit and its own timed tests.
 - A security gate validates its own input; two layers that check the same value must agree.
 - Fifteen build mistakes are in `docs/room-planner/mistakes-and-fixes.md`.
+
+## 2026-12-03 — cmux-work quest, LastCall App Store link, quest count
+
+### Changes
+- `public/index.html`: new `cmux-work` quest card, second in the grid, with a `GITHUB →` link to
+  `https://github.com/FrankieSoltero/cmux-work`.
+- The LastCall card links to its App Store listing (`APP STORE →`) through a new optional quest
+  field, `app`, and its status reads `LIVE`. `STYLE_GUIDE.md` §9.1 lists the field.
+- The quest-log header reads `10 quests · 10 cleared`. It said `7 · 7` while the page showed 9
+  projects. The count now includes the featured card.
+- New tests: `lib/home-quests.test.ts` reads `public/index.html` and pins the cards, the links
+  and the header count; `e2e/home.spec.ts` checks the rendered page.
+
+### Lesson
+- The header count is a hard-coded number, and it went stale when React Review Drills was added.
+  A number that must match a list needs a test that compares the two: `lib/home-quests.test.ts`
+  now fails when they disagree.
