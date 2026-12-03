@@ -305,8 +305,12 @@ MDX content, not user input.
   projects. The count now includes the featured card.
 - New tests: `lib/home-quests.test.ts` reads `public/index.html` and pins the cards, the links
   and the header count; `e2e/home.spec.ts` checks the rendered page.
+- Removed the old count check from `room-planner/site/siteIntegration.test.ts` ("counts seven
+  quests, all cleared"). It pinned `7 · 7`; `lib/home-quests.test.ts` now owns the count.
 
 ### Lesson
 - The header count is a hard-coded number, and it went stale when React Review Drills was added.
   A number that must match a list needs a test that compares the two: `lib/home-quests.test.ts`
   now fails when they disagree.
+- Before changing a value, search every test for it. The plan's search covered `e2e` and
+  `scripts` only, so it missed the Room Planner test that pinned the old count.
