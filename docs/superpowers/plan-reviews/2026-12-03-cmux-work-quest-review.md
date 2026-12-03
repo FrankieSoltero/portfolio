@@ -93,3 +93,34 @@ The plan is executed as it passed. These are handled as notes for the executor:
 - The spec says "local dev server" for the browser check; the plan uses Playwright's own
   production build and server instead, which is the stricter reading.
 - A rollback push after release would also need the owner's approval.
+
+## Addendum plan: the old count check
+
+Plan: `docs/superpowers/plans/2026-12-03-cmux-work-quest-addendum.md`. During execution an
+implementer found that `room-planner/site/siteIntegration.test.ts` pins the old header count, a
+file the main plan missed. The whole-branch review confirmed it as a plan defect. The fix is a
+separate two-task plan, both tasks mechanical, so it gets the lite review (one reviewer, all six
+dimensions).
+
+### Addendum round 1 (2026-12-03): BLOCKED — do not execute
+
+Overall **83.5**. D1 88, D2 86, D3 **78**, D4 90, D5 88, D6 **72**.
+
+- Blocking, D3 (owner decision): the plan recorded the owner's "yeah push the PR and deploy" as
+  a decision to delete the test, but that reply answered the push question and did not choose
+  between deleting and updating. Put to the owner as a direct question; the owner chose
+  "Delete it (Recommended)". The plan now quotes that answer.
+- Blocking, D6: the addendum plan file was expected in the changed-file list and the clean
+  status, but no step committed it. A Setup step with the commit was added.
+- Minor, applied: the final gate's reliance on the main plan's tasks is stated; the `21` and
+  `18` expected numbers say where they come from; the rollback names the pull request's merge
+  commit and says that merging is what deploys.
+
+### Addendum round 2 (2026-12-03): PASS
+
+Lite review of the corrected addendum plan. Overall **89.7** (round 1: 83.5). D1 92, D2 90,
+D3 90, D4 90, D5 88, D6 88. No blocking violation, no owner question. Four minor notes, not
+applied (the plan is executed as it passed): the full-suite step in Task 1 repeats in the final
+gate; the Lesson lines go at the end of the 2026-12-03 section, which is the end of the file;
+the two `curl` checks change nothing; the `17` in the log's line count comes from the main
+plan's Task 4 commit.
