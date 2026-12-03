@@ -92,10 +92,10 @@ Neither label fits, so this adds a third optional field.
 2. The LastCall entry gains `app: 'https://apps.apple.com/app/id6757134128'`.
 3. `STYLE_GUIDE.md` §9.1 lists the new optional `app` field.
 
-The address is the `APP_STORE_URL` constant in the LastCall backend
-(`startUp/lastCall-backend/server/src/lib/credentialEmailTemplate.ts`). A logged-out request
-to it returns 200 and lands on "LastCall. Staff Scheduling App" in the App Store. The short
-form without a country is used so the App Store picks the visitor's own storefront.
+The address is the one the LastCall project already uses for its own App Store listing. A
+logged-out request to it returns 200 and lands on "LastCall. Staff Scheduling App" in the App
+Store. The short form without a country is used so the App Store picks the visitor's own
+storefront.
 
 4. The LastCall entry's `status` changes from `BUILDING` to `LIVE` (the owner's choice at
    approval). Its blurb is not touched.
