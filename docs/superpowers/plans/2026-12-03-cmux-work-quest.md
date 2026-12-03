@@ -25,8 +25,7 @@ spec sections it implements.
 - Work on the local branch `cmux-work-quest` (see Setup). Never push, never open a pull
   request, never merge. The push is outside this plan: see "Release gate".
 - Never stage `Multiplayer_AI_Sprite.aseprite` or `HANDOFF.md`.
-- Nothing outside this project folder is changed. The sibling `cmux-work` and `startUp` folders
-  are read-only.
+- Nothing outside this project folder is changed. Every other project folder is read-only.
 - `public/support.js` and `public/Style Tile.dc.html` are not edited.
 - `public/index.html` rules (`STYLE_GUIDE.md`): inline styles only; no logic inside `{{ }}`
   holes; colours only from the Sweetie-16 ramp; no `border-radius`, blurred shadows or
