@@ -43,6 +43,8 @@ function counts(): { questCount: number; clearedCount: number } {
 
 const CMUX_WORK_ENTRY = `{ title: 'cmux-work', rarity: 'EPIC', color: '#ef7d57', status: 'OPEN SOURCE', statusColor: '#a7f070', diff: 'DIFFICULTY ●●●○', blurb: "One command opens a project as its own terminal workspace with a Claude Code session inside, and a live board shows which sessions are working, waiting on me or idle. A coordinating session takes a goal from me and sends instructions to the project sessions, and a project only closes once its session has written a handoff.", tags: ['Python', 'cmux', 'Claude Code'], reward: 'every project on one board', href: 'https://github.com/FrankieSoltero/cmux-work' },`;
 
+const LASTCALL_ENTRY = `{ title: 'LastCall', rarity: 'EPIC', color: '#a7f070', status: 'LIVE', statusColor: '#a7f070', diff: 'DIFFICULTY ●●●○', blurb: "A startup I'm founding — TypeScript REST backend with a UI/UX I designed, shipped through a CI/CD pipeline I own. Early product testing showed +30% customer satisfaction.", tags: ['TypeScript', 'CI/CD', 'UX'], reward: '+30% CSAT', app: 'https://apps.apple.com/app/id6757134128' },`;
+
 describe("home page quests", () => {
   it("lists the quest cards in order", () => {
     expect(questTitles()).toEqual([
@@ -62,6 +64,64 @@ describe("home page quests", () => {
     const entry = questEntries()[1];
     expect(entry).toBe(CMUX_WORK_ENTRY);
     expect(entry).not.toMatch(/\b(sprite|spriteBg|play|app):/);
+  });
+
+  it("marks LastCall live and links it to the App Store", () => {
+    const entries = questEntries().filter((entry) => entry.startsWith("{ title: 'LastCall',"));
+    expect(entries).toEqual([LASTCALL_ENTRY]);
+  });
+
+  it("gives only LastCall an app address", () => {
+    expect(questEntries().filter((entry) => entry.includes(" app: '"))).toHaveLength(1);
+  });
+});
+
+const APP_LINK_LINES = [
+  `<sc-if value="{{ q.app }}">`,
+  `  <a href="{{ q.app }}" target="_blank" rel="noreferrer" style="font-family:'Press Start 2P', monospace; font-size:9px; text-decoration:none; color:#73eff7; padding:6px 0;" style-hover="color:#ffcd75;" style-focus="color:#ffcd75; outline:3px solid #73eff7; outline-offset:3px;">APP STORE →</a>`,
+  `</sc-if>`,
+];
+
+/** The `<a>` line of the card's `<sc-if value="{{ q.<field> }}">` link block. */
+function linkLine(field: string): string {
+  const lines = template().split("\n");
+  const open = lines.findIndex((line) => line.trim() === `<sc-if value="{{ q.${field} }}">`);
+  if (open === -1) throw new Error(`q.${field} link block not found`);
+  return lines[open + 1].trim();
+}
+
+function attribute(line: string, name: string): string | undefined {
+  return line.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+}
+
+describe("home page quest card links", () => {
+  it("has one App Store link block", () => {
+    expect(template().split(`<sc-if value="{{ q.app }}">`)).toHaveLength(2);
+  });
+
+  it("places the App Store block between the PLAY and GITHUB blocks", () => {
+    const lines = template().split("\n");
+    const open = lines.findIndex((line) => line.trim() === APP_LINK_LINES[0]);
+    expect(open).toBeGreaterThan(0);
+    const indent = lines.find((line) => line.trim() === `<sc-if value="{{ q.play }}">`)?.match(/^ */)?.[0];
+    expect(indent).toBeDefined();
+    expect(lines.slice(open, open + 3)).toEqual(APP_LINK_LINES.map((line) => indent + line));
+    expect(lines[open - 1].trim()).toBe("</sc-if>");
+    expect(lines[open - 2].trim()).toMatch(/^<a href="\{\{ q\.play \}\}"/);
+    expect(lines[open + 3].trim()).toBe(`<sc-if value="{{ q.href }}">`);
+  });
+
+  it("styles the App Store link like the GITHUB link", () => {
+    const app = linkLine("app");
+    const github = linkLine("href");
+    for (const name of ["style", "style-hover", "style-focus"]) {
+      expect(attribute(app, name)).toBeDefined();
+      expect(attribute(app, name)).toBe(attribute(github, name));
+    }
+    for (const line of [app, github]) {
+      expect(attribute(line, "target")).toBe("_blank");
+      expect(attribute(line, "rel")).toBe("noreferrer");
+    }
   });
 });
 
