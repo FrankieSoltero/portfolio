@@ -209,6 +209,10 @@ describe("home page sprites", () => {
     expect(template()).not.toContain("in progress");
   });
 
+  it("has no caption under the player sprite", () => {
+    expect(template()).not.toContain("self-portrait pixel sprite");
+  });
+
   it("shows the Calendar Assistant sprite on the featured card at 256px", () => {
     expect(template()).toContain(FEATURED_IMG);
     expect(template()).not.toContain("[ project<br>sprite ]");

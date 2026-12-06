@@ -325,6 +325,8 @@ MDX content, not user input.
   shows the Calendar Assistant sprite at 4× (256px), each as an `<img>` in the template. Four
   grid cards gained `sprite` and `spriteBg`; four cards still show the placeholder.
 - The hero caption no longer says "in progress".
+- Later the same day the caption under the player sprite ("▲ self-portrait pixel sprite") was
+  removed at the owner's request; `lib/home-quests.test.ts` checks it stays gone.
 - `lib/home-quests.test.ts` and `e2e/home.spec.ts` check the sprite fields, the files and the
   rendered sizes. `STYLE_GUIDE.md` §8 lists the slots that hold real art.
 
