@@ -41,7 +41,7 @@ function counts(): { questCount: number; clearedCount: number } {
   return { questCount: Number(match[1]), clearedCount: Number(match[2]) };
 }
 
-const CMUX_WORK_ENTRY = `{ title: 'cmux-work', rarity: 'EPIC', color: '#ef7d57', status: 'OPEN SOURCE', statusColor: '#a7f070', diff: 'DIFFICULTY ●●●○', blurb: "One command opens a project as its own terminal workspace with a Claude Code session inside, and a live board shows which sessions are working, waiting on me or idle. A coordinating session takes a goal from me and sends instructions to the project sessions, and a project only closes once its session has written a handoff.", tags: ['Python', 'cmux', 'Claude Code'], reward: 'every project on one board', href: 'https://github.com/FrankieSoltero/cmux-work' },`;
+const CMUX_WORK_ENTRY = `{ title: 'cmux-work', rarity: 'EPIC', color: '#ef7d57', status: 'OPEN SOURCE', statusColor: '#a7f070', diff: 'DIFFICULTY ●●●○', blurb: "One command opens a project as its own terminal workspace with a Claude Code session inside, and a live board shows which sessions are working, waiting on me or idle. A coordinating session takes a goal from me and sends instructions to the project sessions, and a project only closes once its session has written a handoff.", tags: ['Python', 'cmux', 'Claude Code'], reward: 'every project on one board', href: 'https://github.com/FrankieSoltero/cmux-work', sprite: 'sprites/cmux-work.png', spriteBg: '#172038' },`;
 
 const LASTCALL_ENTRY = `{ title: 'LastCall', rarity: 'EPIC', color: '#a7f070', status: 'LIVE', statusColor: '#a7f070', diff: 'DIFFICULTY ●●●○', blurb: "A startup I'm founding — TypeScript REST backend with a UI/UX I designed, shipped through a CI/CD pipeline I own. Early product testing showed +30% customer satisfaction.", tags: ['TypeScript', 'CI/CD', 'UX'], reward: '+30% CSAT', app: 'https://apps.apple.com/app/id6757134128' },`;
 
@@ -60,10 +60,10 @@ describe("home page quests", () => {
     ]);
   });
 
-  it("has the exact cmux-work entry second, with no sprite, play or app", () => {
+  it("has the exact cmux-work entry second, with its sprite and no play or app", () => {
     const entry = questEntries()[1];
     expect(entry).toBe(CMUX_WORK_ENTRY);
-    expect(entry).not.toMatch(/\b(sprite|spriteBg|play|app):/);
+    expect(entry).not.toMatch(/\b(play|app):/);
   });
 
   it("marks LastCall live and links it to the App Store", () => {
@@ -135,5 +135,90 @@ describe("home page header counts", () => {
   it("marks every quest cleared", () => {
     const { questCount, clearedCount } = counts();
     expect(clearedCount).toBe(questCount);
+  });
+});
+
+const HERO_IMG = `<img src="sprites/player.png" alt="Pixel self-portrait of Francisco Soltero" width="240" height="240" style="image-rendering:pixelated; width:240px; height:240px; display:block;">`;
+
+const FEATURED_IMG = `<img src="sprites/calendar-assistant.png" alt="Calendar Assistant sprite" width="256" height="256" style="image-rendering:pixelated; width:256px; max-width:100%; height:auto; display:block;">`;
+
+/** Each entry's `sprite` and `spriteBg` values, in page order; null when absent. */
+const SPRITE_FIELDS: Record<string, { sprite: string; spriteBg: string } | null> = {
+  "Multiplayer AI": { sprite: "sprites/multiplayer-ai.png", spriteBg: "#406dbd" },
+  "cmux-work": { sprite: "sprites/cmux-work.png", spriteBg: "#172038" },
+  "Room Planner": { sprite: "sprites/room-planner.png", spriteBg: "#a4dddb" },
+  "React Review Drills": { sprite: "sprites/drills.png", spriteBg: "#a53030" },
+  "Internal Finance Tool": { sprite: "sprites/internal-finance-tool.png", spriteBg: "#99e550" },
+  "E-Commerce Platform": null,
+  "Salesforce Migration": null,
+  LastCall: null,
+  "PDF-Parsing Bot": null,
+};
+
+/** Width and height of each sprite file under `public/`. */
+const SPRITE_SIZES: Record<string, { width: number; height: number }> = {
+  "sprites/player.png": { width: 60, height: 60 },
+  "sprites/calendar-assistant.png": { width: 64, height: 64 },
+  "sprites/multiplayer-ai.png": { width: 64, height: 64 },
+  "sprites/cmux-work.png": { width: 64, height: 64 },
+  "sprites/room-planner.png": { width: 64, height: 64 },
+  "sprites/drills.png": { width: 64, height: 64 },
+  "sprites/internal-finance-tool.png": { width: 64, height: 64 },
+};
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** A quest entry's single-quoted value for `field`, or undefined when the entry has none. */
+function entryField(entry: string, field: string): string | undefined {
+  return entry.match(new RegExp(`\\b${field}: '([^']*)'`))?.[1];
+}
+
+function occurrences(text: string, needle: string): number {
+  return text.split(needle).length - 1;
+}
+
+describe("home page sprites", () => {
+  it("gives five quests a sprite and a ground colour, and four none", () => {
+    const fields = Object.fromEntries(
+      questEntries().map((entry, i) => {
+        const sprite = entryField(entry, "sprite");
+        const spriteBg = entryField(entry, "spriteBg");
+        return [questTitles()[i], sprite === undefined && spriteBg === undefined ? null : { sprite, spriteBg }];
+      }),
+    );
+    expect(fields).toEqual(SPRITE_FIELDS);
+  });
+
+  it("has a PNG of the expected size for every sprite on the page", () => {
+    const fromEntries = questEntries().flatMap((entry) => entryField(entry, "sprite") ?? []);
+    const fromTemplate = [...template().matchAll(/<img src="([^"]*)"/g)].map((match) => match[1]);
+    const paths = [...fromEntries, ...fromTemplate];
+    expect([...paths].sort()).toEqual(Object.keys(SPRITE_SIZES).sort());
+    for (const sprite of paths) {
+      const file = path.join(process.cwd(), "public", sprite);
+      expect(fs.existsSync(file), sprite).toBe(true);
+      const bytes = fs.readFileSync(file);
+      expect(bytes.subarray(0, 8).equals(PNG_SIGNATURE), sprite).toBe(true);
+      expect({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }, sprite).toEqual(SPRITE_SIZES[sprite]);
+    }
+  });
+
+  it("shows the player sprite in the hero at 240px", () => {
+    expect(template()).toContain(HERO_IMG);
+    expect(template()).not.toContain("DROP YOUR");
+    expect(template()).not.toContain("in progress");
+  });
+
+  it("shows the Calendar Assistant sprite on the featured card at 256px", () => {
+    expect(template()).toContain(FEATURED_IMG);
+    expect(template()).not.toContain("[ project<br>sprite ]");
+  });
+
+  it("keeps one placeholder block for quests without art", () => {
+    expect(occurrences(template(), "[ sprite ]")).toBe(1);
+  });
+
+  it("has exactly three image elements in the template", () => {
+    expect(occurrences(template(), "<img ")).toBe(3);
   });
 });
