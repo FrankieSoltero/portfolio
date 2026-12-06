@@ -235,6 +235,16 @@ When real art exists, swap the inner `<span>` for an `<img style="image-renderin
 
 Locations: hero player sprite (240×240), featured quest (280px col), grid quest thumbnails (132px col = 128px sprite + 4px divider), about/contact crystals.
 
+Three kinds of slot hold real art today. Each shows its sprite at a whole-number scale, so every source pixel is a square block:
+
+| Slot | Draw at | Shown at | Scale | How it is wired |
+|---|---|---|---|---|
+| Hero player sprite | 60×60 | 240×240 | 4× | `<img src="sprites/player.png">` in the template. The art fills the frame: no hatching and no inner ring, only the black outer `box-shadow`. |
+| Featured quest | 64×64 | 256×256 | 4× | `<img src="sprites/calendar-assistant.png">` in the template, centred in the 280px column, which is painted the sprite's ground color. |
+| Grid quest thumbnail | 64×64 | 128×128 | 2× | `sprite` and `spriteBg` on the quest entry (§9.1). |
+
+An image with a fixed address uses a plain `src`. Give each template `<img>` an `alt` and `width` and `height` attributes, so the layout does not shift while it loads.
+
 Grid quest thumbnails are data-driven: set `sprite` (and `spriteBg`) on the quest entry (§9.1). **Draw grid sprites at 64×64** — the column shows them at an exact 2× so every source pixel is a crisp 2×2 block. Non-integer scales (e.g. 64→108) make pixel columns alternate 1px/2px wide and look wobbly. The column is painted in `spriteBg` so the sprite reads as a full-height panel instead of a tile floating on the stripes; the 4px black divider is a real `border-right` so the image can never paint over it. Export sprites from Aseprite as PNG into `public/sprites/` (the `.aseprite` source can live at the repo root; browsers cannot render it).
 
 ---

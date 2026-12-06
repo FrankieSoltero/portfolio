@@ -314,3 +314,25 @@ MDX content, not user input.
   now fails when they disagree.
 - Before changing a value, search every test for it. The plan's search covered `e2e` and
   `scripts` only, so it missed the Room Planner test that pinned the old count.
+
+## 2026-12-05 — six sprites on the home page
+
+### Changes
+- Six sprites drawn by the owner are in `public/sprites/`: `player.png` (60×60), and
+  `calendar-assistant.png`, `cmux-work.png`, `room-planner.png`, `drills.png` and
+  `internal-finance-tool.png` (64×64 each).
+- `public/index.html`: the hero shows the player sprite at 4× (240px) and the featured card
+  shows the Calendar Assistant sprite at 4× (256px), each as an `<img>` in the template. Four
+  grid cards gained `sprite` and `spriteBg`; four cards still show the placeholder.
+- The hero caption no longer says "in progress".
+- `lib/home-quests.test.ts` and `e2e/home.spec.ts` check the sprite fields, the files and the
+  rendered sizes. `STYLE_GUIDE.md` §8 lists the slots that hold real art.
+
+### Lessons
+- The Aseprite files were converted to PNG with a small script, because no Aseprite
+  command-line tool was at hand. What made the result trustworthy: converting
+  `Multiplayer_AI_Sprite.aseprite` the same way gave the committed PNG pixel for pixel.
+- Pick the drawing size from the slot before drawing. 60×60 fits the 240px hero slot at 4×;
+  64×64 would land at 3.75× and look uneven.
+- An image the runtime fills in (`sc-camel-src`) can still be loading when the card's heading
+  is visible. A browser test waits for the image to load before it measures it.
