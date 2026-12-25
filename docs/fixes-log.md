@@ -338,3 +338,15 @@ MDX content, not user input.
   64×64 would land at 3.75× and look uneven.
 - An image the runtime fills in (`sc-camel-src`) can still be loading when the card's heading
   is visible. A browser test waits for the image to load before it measures it.
+
+## 2026-12-24 — résumé PDF replaced
+
+### Changes
+- `public/Francisco_Soltero_Resume.pdf` is a revised résumé at the owner's request. It is one
+  page (the old file ran two lines onto a second page), merges the three Greystone entries into
+  one, rewords the PillSpark and Tenex entries, and adds a Projects section.
+- The file name is unchanged, so the RESUME and SAVE FILE buttons in `public/index.html` need
+  no edit.
+
+### Lessons
+- Check the page count of a résumé PDF before it ships: `pdfinfo` reports it in one line.
