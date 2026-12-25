@@ -347,6 +347,8 @@ MDX content, not user input.
   one, rewords the PillSpark and Tenex entries, and adds a Projects section.
 - The file name is unchanged, so the RESUME and SAVE FILE buttons in `public/index.html` need
   no edit.
+- Later the same day the two project names in the Projects section became links to their
+  public repositories.
 
 ### Lessons
 - Check the page count of a résumé PDF before it ships: `pdfinfo` reports it in one line.
